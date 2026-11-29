@@ -6,6 +6,7 @@
             <a href="{{ route('home') }}#how" class="hover:text-slate-900 transition-colors">How it works</a>
             <a href="{{ route('home') }}#pricing" class="hover:text-slate-900 transition-colors">Pricing</a>
             <a href="{{ route('docs') }}" class="hover:text-slate-900 transition-colors">Developers</a>
+            <a href="{{ route('contact.show') }}" class="hover:text-slate-900 transition-colors">Contact us</a>
         </nav>
         <div class="flex items-center gap-2">
             @auth

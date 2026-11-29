@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\FeedbackController;
 use App\Http\Controllers\Admin\TransactionDebuggerController;
 use App\Http\Controllers\ApiKeyController;
 use App\Http\Controllers\AuthController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EarningsController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\EmailSetupController;
+use App\Http\Controllers\HelpdeskController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\MerchantSubscriptionController;
 use App\Http\Controllers\OrderController;
@@ -38,6 +40,8 @@ Route::middleware(RedirectIfInstalled::class)->prefix('install')->name('install.
 
 Route::view('/', 'welcome')->name('home');
 Route::view('/docs', 'docs')->name('docs');
+Route::get('/contact', [HelpdeskController::class, 'contact'])->name('contact.show');
+Route::post('/contact', [HelpdeskController::class, 'store'])->middleware('throttle:5,10,helpdesk')->name('contact.store');
 Route::get('/integrations/{kind}', [\App\Http\Controllers\IntegrationDownloadController::class, 'show'])->whereIn('kind', ['woocommerce', 'php', 'node'])->name('integrations.download');
 
 // ── Public checkout pages ─────────────────────────────────────────────────────
@@ -72,13 +76,15 @@ Route::middleware(['auth', 'active', 'subscription'])->group(function () {
 });
 
 // ── Authenticated routes ──────────────────────────────────────────────────────
-// The plan page, plan request, and logout are the only merchant web actions
-// allowed before approval/payment or after expiration.
+// The plan page, plan request, helpdesk and logout are the only merchant web
+// actions allowed before approval/payment or after expiration.
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/subscription', [MerchantSubscriptionController::class, 'show'])->name('subscription.show');
     Route::post('/subscription/request', [MerchantSubscriptionController::class, 'requestPlan'])->middleware('throttle:10,1')->name('subscription.request');
     Route::post('/subscription/pay', [MerchantSubscriptionController::class, 'pay'])->middleware('throttle:6,1')->name('subscription.pay');
+    Route::get('/helpdesk', [HelpdeskController::class, 'index'])->name('helpdesk.index');
+    Route::post('/helpdesk', [HelpdeskController::class, 'store'])->middleware('throttle:5,10,helpdesk')->name('helpdesk.store');
 
     Route::middleware('subscription')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -152,6 +158,8 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('/merchants/{user}/approve', [AdminController::class, 'approveMerchant'])->name('merchants.approve');
             Route::post('/merchants/{user}/reject', [AdminController::class, 'rejectMerchant'])->name('merchants.reject');
             Route::post('/merchants/{user}/activate', [AdminController::class, 'activateSubscription'])->name('merchants.activate');
+            Route::get('/feedback', [FeedbackController::class, 'index'])->name('feedback');
+            Route::post('/feedback/{ticket}', [FeedbackController::class, 'update'])->name('feedback.update');
             Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
             Route::get('/orders/{order}', [AdminController::class, 'showOrder'])->name('order.show');
             Route::get('/transaction-debugger', [TransactionDebuggerController::class, 'index'])->name('transactions.index');

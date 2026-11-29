@@ -192,6 +192,7 @@
                         <p class="mt-1 leading-6">Choose a plan above when available, then contact the admin to arrange payment. Once payment has been received, the admin records it and your plan starts. If your subscription expires before renewal is confirmed, app and API access remain blocked.</p>
                     @endif
                     <a class="mt-3 inline-flex font-semibold text-indigo-700 underline underline-offset-2" href="mailto:{{ $contactEmail }}?subject={{ rawurlencode(config('app.name').' account or subscription') }}">Contact {{ $contactEmail }}</a>
+                    <a href="{{ route('helpdesk.index') }}" class="btn btn-secondary mt-3 w-full justify-center"><x-icon name="chat" class="w-4 h-4" /> Open helpdesk</a>
                 </div>
                 @endif
 

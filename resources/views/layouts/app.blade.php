@@ -20,12 +20,22 @@
             ['docs', 'API Docs', 'book', 'docs'],
         ],
     ];
-    if (! $user->isAdmin()) {
+    $openTickets = 0;
+    // Without a running plan a merchant can still reach their plan and the helpdesk.
+    $hasAccess = $user->hasSubscriptionAccess();
+    if (! $hasAccess) {
+        $sections = ['Account' => [['subscription.show', 'My plan', 'shield', 'subscription.*']]];
+    } elseif (! $user->isAdmin()) {
         $sections['Payments'][] = ['subscription.show', 'My plan', 'shield', 'subscription.*'];
     }
+    if (! $user->isAdmin()) {
+        $sections['Support'] = [['helpdesk.index', 'Helpdesk', 'chat', 'helpdesk.*']];
+    }
     if ($user->isAdmin()) {
+        $openTickets = \App\Models\SupportTicket::where('status', \App\Models\SupportTicket::OPEN)->count();
         $sections['Admin'] = [
             ['admin.merchants', 'Account requests & billing', 'users', 'admin.merchants*'],
+            ['admin.feedback', 'Feedback & helpdesk', 'chat', 'admin.feedback*'],
             ['admin.orders', 'All Orders', 'chart', 'admin.orders'],
             ['admin.transactions.index', 'Transaction Debugger', 'search', 'admin.transactions.*'],
         ];
@@ -47,9 +57,11 @@
             <a href="{{ route('dashboard') }}"><x-logo /></a>
         </div>
 
-        <div class="px-3 pt-4">
-            <a href="{{ route('orders.create') }}" class="btn btn-primary w-full"><x-icon name="plus" class="w-4 h-4" /> New payment link</a>
-        </div>
+        @if ($hasAccess)
+            <div class="px-3 pt-4">
+                <a href="{{ route('orders.create') }}" class="btn btn-primary w-full"><x-icon name="plus" class="w-4 h-4" /> New payment link</a>
+            </div>
+        @endif
 
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
             @foreach ($sections as $heading => $items)
@@ -67,6 +79,9 @@
                                 <span class="flex-1">{{ $label }}</span>
                                 @if ($route === 'orders.index' && $reviewCount)
                                     <span class="rounded-full bg-sky-500 px-1.5 text-[11px] font-semibold text-white tabular-nums" title="Payments waiting for your review">{{ $reviewCount }}</span>
+                                @endif
+                                @if ($route === 'admin.feedback' && $openTickets)
+                                    <span class="rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-white tabular-nums" title="Open helpdesk requests">{{ $openTickets }}</span>
                                 @endif
                             </a>
                         @endforeach

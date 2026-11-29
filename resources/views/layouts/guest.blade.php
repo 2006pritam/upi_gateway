@@ -38,6 +38,7 @@
                 @endif
                 @yield('content')
             </div>
+            <p class="mt-6 text-center text-xs text-slate-500">Need help? <a href="{{ route('contact.show') }}" class="font-semibold text-brand-600 hover:text-brand-700">Contact us</a></p>
         </div>
     </div>
 </div>
