@@ -27,7 +27,7 @@
 
 @section('body')
 <div class="payment-canvas min-h-full flex flex-col">
-    <div class="flex-1 flex items-center justify-center p-4 sm:p-8">
+    <div class="theme-toggle-space flex-1 flex items-center justify-center p-4 sm:p-8">
         <div class="w-full max-w-3xl bg-white rounded-3xl shadow-pop ring-1 ring-white/80 overflow-hidden grid md:grid-cols-5 checkout-card">
 
             {{-- Summary --}}

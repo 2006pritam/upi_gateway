@@ -14,9 +14,12 @@
     <div class="mx-auto max-w-2xl">
         <div class="mb-8 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}"><x-logo /></a>
-            <form method="POST" action="{{ route('logout') }}">@csrf
-                <button class="btn btn-secondary">Log out</button>
-            </form>
+            <div class="flex shrink-0 items-center gap-2">
+                <x-theme-toggle placement="header" />
+                <form method="POST" action="{{ route('logout') }}">@csrf
+                    <button class="btn btn-secondary">Log out</button>
+                </form>
+            </div>
         </div>
 
         <div class="card overflow-hidden">

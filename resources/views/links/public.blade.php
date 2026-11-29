@@ -15,7 +15,7 @@
 <div class="min-h-full flex flex-col bg-slate-100">
     <div class="h-1.5" style="background-color: {{ $color }}"></div>
 
-    <main class="flex-1 flex items-start justify-center p-4 sm:p-8">
+    <main class="theme-toggle-space flex-1 flex items-start justify-center p-4 sm:p-8">
         <div class="w-full max-w-4xl grid md:grid-cols-2 rounded-2xl bg-white shadow-pop ring-1 ring-slate-200 overflow-hidden">
             <section class="p-6 sm:p-8 md:border-r border-b md:border-b-0 border-slate-200">
                 <div class="flex items-center gap-3">
@@ -63,7 +63,7 @@
         </div>
     </main>
 
-    <footer class="pb-24 flex flex-col items-center gap-2 text-xs text-slate-400">
+    <footer class="pb-6 lg:pb-24 flex flex-col items-center gap-2 text-xs text-slate-400">
         <x-logo compact dark />
         <div>Never share your UPI PIN with anyone.</div>
     </footer>

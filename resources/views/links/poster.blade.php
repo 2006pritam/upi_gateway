@@ -18,6 +18,7 @@
  html.upi-theme-dark .sub,html.upi-theme-dark .apps{color:#b4c0d0}
  html.upi-theme-dark .url{color:#cbd5e1}
  html.upi-theme-dark .qr{background:#fff;border-color:#cbd5e1}
+ @media screen and (max-width:1023.98px){.bar{text-align:left;margin:16px 12px}.sheet{width:auto;max-width:210mm;min-height:auto;padding:28px 18px}.qr{width:min(72vw,360px);height:min(72vw,360px)}}
  @media print{body{background:#fff}.bar,.site-theme-toggle{display:none!important}.sheet{width:auto;min-height:auto;padding:10mm}html.upi-theme-dark body{background:#fff;color:#0f172a}html.upi-theme-dark .sheet{background:#fff;color:#0f172a}html.upi-theme-dark .sub,html.upi-theme-dark .apps{color:#475569}html.upi-theme-dark .url{color:#334155}html.upi-theme-dark .qr{background:#fff;border-color:#0f172a}}
 </style></head><body>
 <div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div>

@@ -9,7 +9,7 @@
  .r{max-width:520px;margin:24px auto;background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
  h1{font-size:20px;margin:0}.ok{display:inline-block;margin:10px 0;background:#d1fae5;color:#065f46;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
  .amt{font-size:38px;font-weight:800;margin:6px 0 18px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:9px 0;border-top:1px solid #e2e8f0}td:last-child{text-align:right;font-weight:600;word-break:break-all}td:first-child{color:#64748b}
- .foot{margin-top:18px;font-size:12px;color:#94a3b8;text-align:center}.bar{text-align:center;margin:12px}button{padding:9px 18px;border:0;border-radius:8px;background:#4f46e5;color:#fff;cursor:pointer}
+ .foot{margin-top:18px;font-size:12px;color:#94a3b8;text-align:center}.bar{text-align:center;margin:12px}.bar button{padding:9px 18px;border:0;border-radius:8px;background:#4f46e5;color:#fff;cursor:pointer}
  html.upi-theme-dark body{background:#0b1120;color:#e2e8f0}
  html.upi-theme-dark .r{background:#111c2e;color:#e2e8f0}
  html.upi-theme-dark td{border-color:#2b394d}

@@ -29,15 +29,15 @@
             </div>
             <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white">API Reference</h1>
             <p class="mt-4 text-lg text-slate-400 max-w-2xl">Integrate UPI payments into your app in minutes. Create orders, redirect customers, and receive real-time webhooks.</p>
-            <div class="mt-6 inline-flex items-center gap-3 rounded-xl bg-white/5 ring-1 ring-white/10 px-4 py-3">
+            <div class="mt-6 inline-flex max-w-full flex-wrap items-center gap-3 rounded-xl bg-white/5 ring-1 ring-white/10 px-4 py-3">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Base URL</span>
-                <code class="font-mono text-sm text-slate-200">{{ $base }}</code>
+                <code class="min-w-0 break-all font-mono text-sm text-slate-200">{{ $base }}</code>
                 <x-copy :text="$base" />
             </div>
         </div>
     </div>
 
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-10 lg:py-14 grid lg:grid-cols-[240px_1fr] gap-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-10 lg:py-14 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-12">
 
         {{-- Sidebar --}}
         <aside class="hidden lg:block">

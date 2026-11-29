@@ -67,7 +67,8 @@
                 @foreach ($chart as $day)
                     @php $h = $day['amount'] > 0 ? max(4, $day['amount'] / $max * 100) : 0; @endphp
                     <div class="group relative flex-1 h-full flex flex-col justify-end items-center">
-                        <div class="absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap rounded-md bg-slate-900 text-white text-xs px-2 py-1 z-10">
+                        {{-- Edge bars anchor inwards so the label never widens a phone screen. --}}
+                        <div class="absolute -top-1 {{ $loop->first ? 'left-0' : ($loop->last ? 'right-0' : 'left-1/2 -translate-x-1/2') }} -translate-y-full opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap rounded-md bg-slate-900 text-white text-xs px-2 py-1 z-10">
                             {{ $day['date'] }} · {{ $inr($day['amount']) }} · {{ $day['count'] }} paid
                         </div>
                         <div class="w-full max-w-12 rounded-t-md {{ $loop->last ? 'bg-brand-600' : 'bg-brand-200 group-hover:bg-brand-400' }} transition-all" style="height: {{ $h }}%"></div>

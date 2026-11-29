@@ -44,10 +44,13 @@
 <div class="min-h-full">
     {{-- Mobile top bar --}}
     <div class="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white/90 backdrop-blur border-b border-slate-200 px-4 h-14">
-        <a href="{{ route('dashboard') }}"><x-logo /></a>
-        <button type="button" data-sidebar-toggle class="btn btn-ghost p-2" aria-label="Open menu">
-            <x-icon name="menu" class="w-6 h-6" />
-        </button>
+        <a href="{{ route('dashboard') }}" class="min-w-0"><x-logo /></a>
+        <div class="flex items-center gap-1">
+            <x-theme-toggle placement="header" />
+            <button type="button" data-sidebar-toggle class="btn btn-ghost p-2" aria-label="Open menu">
+                <x-icon name="menu" class="w-6 h-6" />
+            </button>
+        </div>
     </div>
     <div id="backdrop" data-sidebar-close class="hidden lg:hidden fixed inset-0 z-30 bg-slate-900/40"></div>
 
