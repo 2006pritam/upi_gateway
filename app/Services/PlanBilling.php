@@ -77,9 +77,12 @@ class PlanBilling
             // Same lock order as OrderService::markPaid (admin first, then merchant).
             User::whereKey($receiver->id)->lockForUpdate()->firstOrFail();
             $merchant = User::whereKey($merchant->id)->lockForUpdate()->firstOrFail();
-            // A first payment is for the plan the admin approved. A renewal may pick any plan.
+            // An approved payment is for the approved plan, or the one-time trial instead.
+            // A renewal may pick any plan.
             $plan = match (true) {
-                $merchant->subscription_status === User::SUBSCRIPTION_PAYMENT_DUE => (string) $merchant->subscription_requested_plan,
+                $merchant->subscription_status === User::SUBSCRIPTION_PAYMENT_DUE => $chosenPlan === SubscriptionPlans::TRIAL
+                    ? SubscriptionPlans::TRIAL
+                    : (string) $merchant->subscription_requested_plan,
                 $this->isRenewal($merchant) => $chosenPlan ?? $this->renewalPlan($merchant),
                 default => '',
             };
@@ -183,6 +186,7 @@ class PlanBilling
             'subscription_paid_at' => $startsAt,
             'subscription_started_at' => $startsAt,
             'subscription_expires_at' => SubscriptionPlans::expiry($plan, $startsAt),
+            'trial_used_at' => $plan === SubscriptionPlans::TRIAL ? $startsAt : $merchant->trial_used_at,
         ])->save();
 
         if (! $merchant->api_key) {

@@ -48,7 +48,7 @@ class MerchantSubscriptionController extends Controller
 
         $data = $request->validate([
             'plan' => ['nullable', 'string', Rule::in(array_keys(SubscriptionPlans::availableTo($user)))],
-        ], ['plan.in' => 'That plan is not available for this account. The trial is only for new accounts.']);
+        ], ['plan.in' => 'That plan is not available for this account. The trial can be used only once.']);
 
         // An earlier checkout that ran out of time gets one last check before a new one is made.
         $stale = PlanPayment::where('user_id', $user->id)->whereNull('applied_at')
@@ -80,7 +80,7 @@ class MerchantSubscriptionController extends Controller
 
         $data = $request->validate([
             'plan' => ['required', 'string', Rule::in(array_keys(SubscriptionPlans::availableTo($user)))],
-        ], ['plan.in' => 'That plan is not available for this account. The trial is only for new accounts.']);
+        ], ['plan.in' => 'That plan is not available for this account. The trial can be used only once.']);
 
         if ($user->subscription_status === User::SUBSCRIPTION_PENDING) {
             return back()->withErrors(['plan' => 'Your account request is already waiting for admin review.']);

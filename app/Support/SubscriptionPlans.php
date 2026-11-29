@@ -27,8 +27,8 @@ class SubscriptionPlans
     }
 
     /**
-     * The plans this merchant may choose. The trial is for accounts that have
-     * never had a plan, so it can be used once.
+     * The plans this merchant may choose. Every account can have the trial one
+     * time; after that only the other plans are left.
      *
      * @return array<string, array{label: string, amount: int, days?: int, months?: int}>
      */
@@ -36,7 +36,7 @@ class SubscriptionPlans
     {
         $plans = self::PLANS;
 
-        if ($merchant->subscription_started_at !== null || $merchant->subscription_plan !== null) {
+        if ($merchant->trial_used_at !== null) {
             unset($plans[self::TRIAL]);
         }
 

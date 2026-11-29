@@ -285,7 +285,7 @@
                         <div class="mt-6 flex items-baseline gap-1">
                             <span class="text-5xl font-extrabold tracking-tight text-slate-900">₹{{ number_format($plan['amount']) }}</span>
                         </div>
-                        <div class="mt-1 text-sm text-slate-500">{{ $key === \App\Support\SubscriptionPlans::TRIAL ? 'Once per new account' : '0% transaction fee' }}</div>
+                        <div class="mt-1 text-sm text-slate-500">{{ $key === \App\Support\SubscriptionPlans::TRIAL ? 'One time per account' : '0% transaction fee' }}</div>
                         <ul class="mt-8 space-y-3 text-sm text-slate-700 flex-1">
                             @foreach (['Payment links & API orders', 'Signed webhooks with retries', 'Dashboard & reports'] as $f)
                                 <li class="flex items-center gap-3"><x-icon name="check" class="w-5 h-5 text-emerald-500 shrink-0" /> {{ $f }}</li>

@@ -118,9 +118,18 @@
                                     <p class="mt-4 text-sm font-medium text-slate-700">Or renew with a different plan</p>
                                     <div class="mt-2 grid gap-2 sm:grid-cols-2">
                                         @foreach ($plans as $key => $plan)
-                                            @continue($key === $payPlan)
+                                            @continue($key === $payPlan || $key === \App\Support\SubscriptionPlans::TRIAL)
                                             <button name="plan" value="{{ $key }}" class="btn btn-secondary justify-center">{{ $plan['label'] }} — ₹{{ number_format($plan['amount']) }}</button>
                                         @endforeach
+                                    </div>
+                                @endif
+                                @php $trial = $payPlan !== \App\Support\SubscriptionPlans::TRIAL ? ($plans[\App\Support\SubscriptionPlans::TRIAL] ?? null) : null; @endphp
+                                @if ($trial)
+                                    <div class="mt-4 rounded-lg bg-emerald-50 p-4">
+                                        <p class="text-sm text-emerald-900"><span class="font-semibold">One-time trial:</span> {{ $trial['days'] }} days of full access for ₹{{ number_format($trial['amount']) }}. After it ends, choose the 1, 6 or 12 month plan.</p>
+                                        <button name="plan" value="{{ \App\Support\SubscriptionPlans::TRIAL }}" class="btn btn-secondary mt-3 w-full justify-center">
+                                            {{ $openPayment?->plan === \App\Support\SubscriptionPlans::TRIAL ? 'Continue trial payment' : 'Start trial — pay ₹'.number_format($trial['amount']) }}
+                                        </button>
                                     </div>
                                 @endif
                             </form>

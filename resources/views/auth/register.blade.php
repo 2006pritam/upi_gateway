@@ -17,7 +17,7 @@
             <option value="{{ $key }}" @selected(old('plan', 'monthly') === $key)>{{ $plan['label'] }} — ₹{{ number_format($plan['amount']) }}</option>
         @endforeach
     </select>
-    <p class="mt-1.5 mb-5 text-xs text-slate-500">The 2 day trial is available once, for new accounts.</p>
+    <p class="mt-1.5 mb-5 text-xs text-slate-500">The 2 day trial can be used once per account.</p>
     <div class="grid sm:grid-cols-2 gap-x-3">
         <x-input name="password" label="Password" type="password" required autocomplete="new-password" placeholder="Min 10 chars" />
         <x-input name="password_confirmation" label="Confirm" type="password" required autocomplete="new-password" />

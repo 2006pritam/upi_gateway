@@ -85,6 +85,7 @@ class User extends Authenticatable
             'subscription_paid_at' => 'datetime',
             'subscription_started_at' => 'datetime',
             'subscription_expires_at' => 'datetime',
+            'trial_used_at' => 'datetime',
             'api_secret' => 'encrypted',
             'sandbox_api_secret' => 'encrypted',
             'telegram_bot_token' => 'encrypted',

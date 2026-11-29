@@ -358,15 +358,83 @@ class PlanPaymentTest extends TestCase
         $this->travel(1)->seconds();
         $this->get(route('dashboard'))->assertRedirect(route('subscription.show'));
 
-        // After the trial the monthly plan is offered, and the trial is gone.
-        $this->get(route('subscription.show'))->assertSee('Pay ₹199 now')->assertDontSee('2 day trial');
+        // After the trial only the three main plans are offered.
+        $this->get(route('subscription.show'))->assertSee('Pay ₹199 now')->assertSee('6 months — ₹599')->assertSee('12 months — ₹2,100')
+            ->assertDontSee('2 day trial')->assertDontSee('Start trial');
     }
 
-    public function test_trial_cannot_be_bought_again_by_any_route(): void
+    public function test_an_existing_merchant_gets_the_trial_once_and_then_only_the_main_plans(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $merchant = $this->expired('annual');
+
+        $this->actingAs($merchant)->get(route('subscription.show'))
+            ->assertSee('Pay ₹2,100 now')->assertSee('One-time trial')->assertSee('Start trial — pay ₹1');
+        $this->post(route('subscription.pay'), ['plan' => 'trial']);
+        $order = PlanPayment::sole()->order;
+        $this->assertEquals(1, $order->amount);
+        $this->get(route('subscription.show'))->assertSee('Continue trial payment');
+        $this->assertNull($merchant->refresh()->trial_used_at, 'Opening the checkout does not use up the trial.');
+
+        $this->markPaid($order);
+
+        $merchant->refresh();
+        $this->assertSame('trial', $merchant->subscription_plan);
+        $this->assertTrue($merchant->trial_used_at->equalTo(now()));
+        $this->assertTrue($merchant->subscription_expires_at->equalTo(now()->addDays(2)));
+
+        $this->travel(2)->days();
+        $this->flushSession();
+        $this->actingAs($merchant)->get(route('dashboard'))->assertRedirect(route('subscription.show'));
+        $this->get(route('subscription.show'))->assertSee('Pay ₹199 now')->assertSee('6 months — ₹599')->assertSee('12 months — ₹2,100')
+            ->assertDontSee('2 day trial')->assertDontSee('Start trial');
+        $this->post(route('subscription.pay'), ['plan' => 'trial'])->assertSessionHasErrors('plan');
+
+        // A later paid term does not bring the trial back.
+        $this->markPaid($this->startPayment($merchant), '200000000000');
+        $this->assertNotNull($merchant->refresh()->trial_used_at);
+        $this->travel(2)->months();
+        $this->flushSession();
+        $this->actingAs($merchant)->get(route('subscription.show'))->assertDontSee('Start trial');
+        $this->post(route('subscription.pay'), ['plan' => 'trial'])->assertSessionHasErrors('plan');
+        $this->assertDatabaseCount('orders', 2);
+    }
+
+    public function test_an_approved_merchant_may_take_the_trial_before_the_approved_plan(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        $merchant = $this->due('six_months');
+
+        $this->actingAs($merchant)->get(route('subscription.show'))->assertSee('Pay ₹599 now')->assertSee('Start trial — pay ₹1');
+        $this->post(route('subscription.pay'), ['plan' => 'trial']);
+        $order = PlanPayment::sole()->order;
+        $this->assertEquals(1, $order->amount);
+        $this->markPaid($order);
+
+        $this->assertSame('trial', $merchant->refresh()->subscription_plan);
+        $this->travel(2)->days();
+        $this->flushSession();
+        $this->actingAs($merchant)->get(route('subscription.show'))->assertSee('Pay ₹199 now')->assertDontSee('Start trial');
+    }
+
+    public function test_paying_the_approved_plan_keeps_the_trial_for_later(): void
+    {
+        $merchant = $this->due('monthly');
+        $this->markPaid($this->startPayment($merchant));
+
+        $this->assertNull($merchant->refresh()->trial_used_at);
+        $this->travel(2)->months();
+        $this->flushSession();
+        $this->actingAs($merchant)->get(route('subscription.show'))->assertSee('Pay ₹199 now')->assertSee('Start trial — pay ₹1');
+    }
+
+    public function test_a_used_trial_cannot_be_bought_again_by_any_route(): void
     {
         $merchant = $this->expired('monthly');
+        $merchant->forceFill(['trial_used_at' => now()->subMonths(2)])->save();
 
-        $this->actingAs($merchant)->post(route('subscription.pay'), ['plan' => 'trial'])->assertSessionHasErrors('plan');
+        $this->actingAs($merchant)->get(route('subscription.show'))->assertDontSee('2 day trial')->assertDontSee('Start trial');
+        $this->post(route('subscription.pay'), ['plan' => 'trial'])->assertSessionHasErrors('plan');
         $this->post(route('subscription.request'), ['plan' => 'trial'])->assertSessionHasErrors('plan');
         $this->assertDatabaseCount('orders', 0);
         $this->assertSame('monthly', $merchant->refresh()->subscription_requested_plan);
@@ -378,6 +446,35 @@ class PlanPaymentTest extends TestCase
         $this->flushSession();
         $this->actingAs($this->admin)->post(route('admin.merchants.activate', $merchant))->assertStatus(409);
         $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_a_trial_confirmed_by_the_admin_counts_as_used(): void
+    {
+        $merchant = $this->due('trial');
+        $this->withoutMiddleware(RequirePassword::class);
+        $this->actingAs($this->admin)->post(route('admin.merchants.activate', $merchant))->assertSessionHasNoErrors();
+
+        $this->assertNotNull($merchant->refresh()->trial_used_at);
+        $this->assertArrayNotHasKey('trial', SubscriptionPlans::availableTo($merchant));
+    }
+
+    public function test_migration_marks_accounts_that_already_had_the_trial(): void
+    {
+        $onTrial = $this->due('trial');
+        $this->markPaid($this->startPayment($onTrial));
+        $movedOn = $this->due('trial');
+        $this->markPaid($this->startPayment($movedOn), '300000000000');
+        $movedOn->forceFill(['subscription_plan' => 'monthly'])->save();
+        $unused = $this->expired('monthly');
+
+        $migration = require database_path('migrations/2026_11_29_000001_add_trial_used_at_to_users_table.php');
+        $migration->down();
+        $migration->up();
+
+        $this->assertNotNull($onTrial->refresh()->trial_used_at);
+        $this->assertNotNull($movedOn->refresh()->trial_used_at);
+        $this->assertNull($unused->refresh()->trial_used_at);
+        $this->assertNull($this->admin->refresh()->trial_used_at);
     }
 
     public function test_new_signup_can_choose_the_trial_and_admin_can_approve_it(): void
