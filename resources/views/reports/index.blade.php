@@ -8,7 +8,7 @@
     <div><label class="label">To</label><input type="date" name="to" value="{{ $to->format('Y-m-d') }}" class="input"></div>
     <button class="btn btn-primary">Apply</button>
     <a href="{{ route('reports.export', ['from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d')]) }}" class="btn btn-secondary">Download CSV</a>
-    <button type="button" onclick="window.print()" class="btn btn-secondary">Print / PDF</button>
+    <button type="button" data-print class="btn btn-secondary">Print / PDF</button>
 </form>
 
 <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">

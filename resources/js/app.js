@@ -72,6 +72,22 @@ document.addEventListener('click', (event) => {
     if (event.target.closest('[data-reload-page]')) {
         window.location.reload();
     }
+
+    // Inline onclick handlers are blocked by the Content-Security-Policy, so print buttons use this.
+    if (event.target.closest('[data-print]')) {
+        window.print();
+    }
+});
+
+// Always print with the light theme: dark theme text would be faint on white paper.
+let printWasDark = false;
+window.addEventListener('beforeprint', () => {
+    printWasDark = themeRoot.classList.contains('upi-theme-dark');
+    themeRoot.classList.remove('upi-theme-dark');
+});
+window.addEventListener('afterprint', () => {
+    if (printWasDark) themeRoot.classList.add('upi-theme-dark');
+    printWasDark = false;
 });
 
 document.addEventListener('change', (event) => {

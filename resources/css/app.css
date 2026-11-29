@@ -190,6 +190,12 @@ html.upi-theme-dark .theme-toggle-floating { box-shadow: 0 12px 32px rgb(0 0 0 /
 html.upi-theme-dark .site-theme-toggle:hover { background-color: #1e293b !important; }
 html.upi-theme-dark .site-theme-toggle > span:first-child { background-color: #252449 !important; color: #c7d2fe !important; }
 
+/* Printouts carry the page content only, without theme buttons or navigation. */
+@media print {
+    .site-theme-toggle, .app-chrome { display: none !important; }
+    *, *::before, *::after { transition: none !important; }
+}
+
 /* Phones and tablets: one theme button per page, never on top of content. */
 @media (max-width: 1023.98px) {
     body:has(.theme-toggle-header) .theme-toggle-floating { display: none; }

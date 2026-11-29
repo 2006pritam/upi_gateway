@@ -43,7 +43,7 @@
 @endphp
 <div class="min-h-full">
     {{-- Mobile top bar --}}
-    <div class="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white/90 backdrop-blur border-b border-slate-200 px-4 h-14">
+    <div class="app-chrome lg:hidden sticky top-0 z-30 flex items-center justify-between bg-white/90 backdrop-blur border-b border-slate-200 px-4 h-14">
         <a href="{{ route('dashboard') }}" class="min-w-0"><x-logo /></a>
         <div class="flex items-center gap-1">
             <x-theme-toggle placement="header" />
@@ -55,7 +55,7 @@
     <div id="backdrop" data-sidebar-close class="hidden lg:hidden fixed inset-0 z-30 bg-slate-900/40"></div>
 
     {{-- Sidebar --}}
-    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full lg:translate-x-0 transition-transform bg-white border-r border-slate-200 flex flex-col">
+    <aside id="sidebar" class="app-chrome fixed inset-y-0 left-0 z-40 w-64 -translate-x-full lg:translate-x-0 transition-transform bg-white border-r border-slate-200 flex flex-col">
         <div class="h-16 flex items-center px-5 border-b border-slate-100">
             <a href="{{ route('dashboard') }}"><x-logo /></a>
         </div>
@@ -108,7 +108,7 @@
     </aside>
 
     {{-- Main --}}
-    <div class="lg:pl-64">
+    <div class="lg:pl-64 print:pl-0">
         <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-6 lg:py-10">
             <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div class="min-w-0">

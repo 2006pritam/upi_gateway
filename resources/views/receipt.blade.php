@@ -16,7 +16,7 @@
  html.upi-theme-dark td:first-child{color:#94a3b8}
  @media print{body{background:#fff}.bar,.site-theme-toggle{display:none!important}.r{box-shadow:none;margin:0}html.upi-theme-dark body{background:#fff;color:#0f172a}html.upi-theme-dark .r{background:#fff;color:#0f172a;box-shadow:none}html.upi-theme-dark td{border-color:#e2e8f0}html.upi-theme-dark td:first-child{color:#64748b}}
 </style></head><body>
-<div class="bar"><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="bar"><button type="button" data-print>Print / Save as PDF</button></div>
 <div class="r">
   <h1>{{ $order->user->displayName() }}</h1>
   <span class="ok">Payment received</span>
