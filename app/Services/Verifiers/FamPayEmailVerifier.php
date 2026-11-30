@@ -107,6 +107,11 @@ class FamPayEmailVerifier implements Verifier
                 && $order->customer_utr !== null
                 && hash_equals(strtoupper($order->customer_utr), strtoupper($utr));
 
+            // The alert names a different order: it is that customer's payment.
+            if (! $matchesOrderNo && ! $matchesCustomerUtr && $this->namesAnotherOrder($order, $parsed['text'])) {
+                continue;
+            }
+
             if (! $matchesOrderNo && ! $matchesCustomerUtr && ! $this->isOldestPendingForAmount($order)) {
                 continue;
             }
@@ -367,6 +372,17 @@ class FamPayEmailVerifier implements Verifier
         return Order::where('user_id', $order->user_id)
             ->whereKeyNot($order->id)
             ->where('provider_txn_id', $messageId)
+            ->exists();
+    }
+
+    private function namesAnotherOrder(Order $order, string $text): bool
+    {
+        if (! preg_match_all('/ORD[A-Z0-9]{16}/i', $text, $found)) {
+            return false;
+        }
+
+        return Order::whereIn('order_no', array_map('strtoupper', $found[0]))
+            ->whereKeyNot($order->id)
             ->exists();
     }
 

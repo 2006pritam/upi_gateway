@@ -59,6 +59,7 @@ return [
         'providers' => ['fam_email', 'fampay_email'],
         'max_offset_paise' => (int) env('GATEWAY_UNIQUE_AMOUNT_MAX_PAISE', 50),
         'grace_minutes' => 60,   // keep an expired order's amount reserved while it can still be paid
+        'confirmed_hold_minutes' => 10, // keep a hand-confirmed order's amount until its e-mail is stale
     ],
 
     // ── FamApp e-mail verification ────────────────────────────────────────────

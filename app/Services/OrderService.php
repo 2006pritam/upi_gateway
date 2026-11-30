@@ -87,11 +87,21 @@ class OrderService
             return null;
         }
 
+        // One UPI ID may be added more than once, also by another merchant, and all its
+        // payments arrive in one place. Lock those accounts so two merchants cannot take
+        // the same amount at the same moment.
+        $sameUpi = PaymentAccount::whereRaw('LOWER(upi_id) = ?', [Str::lower((string) $account->upi_id)])
+            ->orderBy('id')->lockForUpdate()->pluck('id')->push($account->id)->unique();
+
         $reservedSince = now()->subMinutes((int) ($cfg['grace_minutes'] ?? 60));
-        $taken = Order::where('payment_account_id', $account->id)
+        $confirmedSince = now()->subMinutes((int) ($cfg['confirmed_hold_minutes'] ?? 10));
+        $taken = Order::whereIn('payment_account_id', $sameUpi)
             ->where('environment', Order::LIVE)
             ->where(fn ($q) => $q->whereIn('status', [Order::PENDING, Order::REVIEW])
-                ->orWhere(fn ($q) => $q->where('status', Order::EXPIRED)->where('expires_at', '>', $reservedSince)))
+                ->orWhere(fn ($q) => $q->where('status', Order::EXPIRED)->where('expires_at', '>', $reservedSince))
+                // Confirmed by hand: its payment alert is still unclaimed, so keep the amount a while.
+                ->orWhere(fn ($q) => $q->where('status', Order::PAID)->whereNull('provider_txn_id')
+                    ->where('paid_at', '>', $confirmedSince)))
             ->get(['amount', 'payable_amount'])
             ->map(fn (Order $o) => number_format((float) ($o->payable_amount ?? $o->amount), 2, '.', ''))
             ->flip();

@@ -46,27 +46,27 @@ Route::get('/integrations/{kind}', [\App\Http\Controllers\IntegrationDownloadCon
 
 // ── Public checkout pages ─────────────────────────────────────────────────────
 Route::get('/pay/{order}', [CheckoutController::class, 'show'])->name('pay.show');
-Route::get('/pay/{order}/status', [CheckoutController::class, 'status'])->middleware('throttle:40,1')->name('pay.status');
-Route::post('/pay/{order}/start', [CheckoutController::class, 'start'])->middleware('throttle:20,1')->name('pay.start');
-Route::match(['get', 'post'], '/pay/{order}/return', [CheckoutController::class, 'return'])->middleware('throttle:30,1')->name('pay.return');
-Route::post('/pay/{order}/utr', [CheckoutController::class, 'submitUtr'])->middleware('throttle:10,1')->name('pay.utr');
-Route::get('/pay/{order}/receipt', [CheckoutController::class, 'receipt'])->middleware('throttle:30,1')->name('pay.receipt');
+Route::get('/pay/{order}/status', [CheckoutController::class, 'status'])->middleware('throttle:pay-status')->name('pay.status');
+Route::post('/pay/{order}/start', [CheckoutController::class, 'start'])->middleware('throttle:pay-start')->name('pay.start');
+Route::match(['get', 'post'], '/pay/{order}/return', [CheckoutController::class, 'return'])->middleware('throttle:pay-return')->name('pay.return');
+Route::post('/pay/{order}/utr', [CheckoutController::class, 'submitUtr'])->middleware('throttle:pay-utr')->name('pay.utr');
+Route::get('/pay/{order}/receipt', [CheckoutController::class, 'receipt'])->middleware('throttle:pay-receipt')->name('pay.receipt');
 Route::get('/pay/{order}/qr.svg', [CheckoutController::class, 'qr'])->name('pay.qr');
 
 Route::get('/p/{link}', [PublicLinkController::class, 'show'])->name('link.show');
-Route::post('/p/{link}', [PublicLinkController::class, 'pay'])->middleware('throttle:10,1')->name('link.pay');
+Route::post('/p/{link}', [PublicLinkController::class, 'pay'])->middleware('throttle:pay-link')->name('link.pay');
 
 Route::get('/sandbox/pay/{order}', [SandboxCheckoutController::class, 'show'])
-    ->middleware('throttle:60,1')->name('sandbox.pay.show');
+    ->middleware('throttle:pay-view')->name('sandbox.pay.show');
 Route::post('/sandbox/pay/{order}/simulate', [SandboxCheckoutController::class, 'simulate'])
-    ->middleware('throttle:20,1')->name('sandbox.pay.simulate');
+    ->middleware('throttle:pay-simulate')->name('sandbox.pay.simulate');
 
 // ── Guest auth ────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');
 });
 
 // Password confirmation is limited to enabled, subscription-active users.
@@ -81,8 +81,8 @@ Route::middleware(['auth', 'active', 'subscription'])->group(function () {
 Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/subscription', [MerchantSubscriptionController::class, 'show'])->name('subscription.show');
-    Route::post('/subscription/request', [MerchantSubscriptionController::class, 'requestPlan'])->middleware('throttle:10,1')->name('subscription.request');
-    Route::post('/subscription/pay', [MerchantSubscriptionController::class, 'pay'])->middleware('throttle:6,1')->name('subscription.pay');
+    Route::post('/subscription/request', [MerchantSubscriptionController::class, 'requestPlan'])->middleware('throttle:10,1,plan-request')->name('subscription.request');
+    Route::post('/subscription/pay', [MerchantSubscriptionController::class, 'pay'])->middleware('throttle:6,1,plan-pay')->name('subscription.pay');
     Route::get('/helpdesk', [HelpdeskController::class, 'index'])->name('helpdesk.index');
     Route::post('/helpdesk', [HelpdeskController::class, 'store'])->middleware('throttle:5,10,helpdesk')->name('helpdesk.store');
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -162,8 +163,17 @@ class Order extends Model
             'am' => $this->payableAmount(),
             'cu' => 'INR',
             'tr' => $this->order_no,
-            'tn' => $this->note ?: $this->order_no,
+            'tn' => $this->upiNote(),
         ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * Note shown in the payer's UPI app and statement. It starts with the order number,
+     * so no two payments carry the same one, and stays within what UPI apps accept.
+     */
+    public function upiNote(): string
+    {
+        return Str::limit(trim($this->order_no.' '.$this->note), 50, '');
     }
 
     /**
