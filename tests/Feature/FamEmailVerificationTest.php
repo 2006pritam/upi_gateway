@@ -170,6 +170,24 @@ class FamEmailVerificationTest extends TestCase
         $this->assertSame(Order::PENDING, $a->fresh()->status);
     }
 
+    public function test_purpose_naming_another_merchant_order_is_unmatched(): void
+    {
+        $a = $this->order(100);
+        $other = $this->order(250);
+        $this->assertStringStartsWith('MER', $other->order_no);
+
+        $this->ingest($this->mail(100, purpose: $other->order_no))->assertJson(['status' => 'unmatched']);
+        $this->assertSame(Order::PENDING, $a->fresh()->status);
+    }
+
+    public function test_a_word_shaped_like_an_order_number_does_not_block_matching(): void
+    {
+        $a = $this->order(100);
+
+        $this->ingest($this->mail(100, purpose: 'MERCHANDISEPAYMENT2026'))->assertJson(['status' => 'matched']);
+        $this->assertSame(Order::PAID, $a->fresh()->status);
+    }
+
     public function test_amount_mismatch_is_unmatched(): void
     {
         $a = $this->order(100);

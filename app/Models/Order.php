@@ -23,6 +23,14 @@ class Order extends Model
 
     public const SANDBOX = 'sandbox';
 
+    // How an order number, and so its payment URL, starts. Orders created before
+    // admin and merchant payments were told apart keep their ORD numbers.
+    public const ADMIN_PREFIX = 'ADM';
+
+    public const MERCHANT_PREFIX = 'MER';
+
+    public const SANDBOX_PREFIX = 'TST';
+
     // Customer UTR submissions allowed per order, and how long after expiry
     // a customer may still submit one (they may have paid just before expiry).
     public const MAX_UTR_ATTEMPTS = 3;
@@ -70,6 +78,31 @@ class Order extends Model
                 $order->expires_at = now()->addMinutes((int) config('gateway.order_expiry_minutes', 15));
             }
         });
+    }
+
+    /** A new random order number that shows whose payment it is. */
+    public static function newNumber(User $owner, string $environment): string
+    {
+        $prefix = match (true) {
+            $environment === self::SANDBOX => self::SANDBOX_PREFIX,
+            $owner->isAdmin() => self::ADMIN_PREFIX,
+            default => self::MERCHANT_PREFIX,
+        };
+
+        return $prefix.strtoupper(Str::random(16));
+    }
+
+    /**
+     * Anything shaped like a live order number inside free text, such as a UPI note.
+     * Ordinary words can look like one, so check that the order exists.
+     *
+     * @return list<string>
+     */
+    public static function numbersIn(string $text): array
+    {
+        preg_match_all('/(?:ORD|ADM|MER)[A-Z0-9]{16}/i', $text, $found);
+
+        return array_map('strtoupper', $found[0]);
     }
 
     public function getRouteKeyName(): string

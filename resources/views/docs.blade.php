@@ -197,7 +197,7 @@ Content-Type: application/json"])
                 @include('docs._code', ['title' => 'Response · 201 Created', 'lang' => 'json', 'code' => '{
   "success": true,
   "data": {
-    "order_id": "ORDAB12CD34EF56GH78",
+    "order_id": "MERAB12CD34EF56GH78",
     "client_order_id": "INV1001",
     "amount": "199.00",
     "currency": "INR",
@@ -206,14 +206,15 @@ Content-Type: application/json"])
     "test": false,
     "utr": null,
     "submitted_utr": null,
-    "payment_url": "https://gateway.example.com/pay/ORDAB12CD34EF56GH78",
-    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=ORDAB12CD34EF56GH78",
+    "payment_url": "https://gateway.example.com/pay/MERAB12CD34EF56GH78",
+    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=MERAB12CD34EF56GH78",
     "customer": {"name": null, "email": null, "mobile": null},
     "paid_at": null,
     "expires_at": "2026-11-07T12:15:00+05:30",
     "created_at": "2026-11-07T12:00:00+05:30"
   }
 }'])
+                <p class="mt-3 text-slate-600">A live <code class="kbd">order_id</code> starts with <code class="kbd">MER</code> for merchant payments and <code class="kbd">ADM</code> for the gateway admin's own payments; Sandbox IDs start with <code class="kbd">TST</code>. Older orders keep their <code class="kbd">ORD</code> IDs. Store the whole ID and do not depend on how it starts.</p>
             </section>
 
             {{-- Get Status --}}
@@ -233,7 +234,7 @@ Content-Type: application/json"])
                 @include('docs._code', ['title' => 'Response · 200 OK', 'lang' => 'json', 'code' => '{
   "success": true,
   "data": {
-    "order_id": "ORDAB12CD34EF56GH78",
+    "order_id": "MERAB12CD34EF56GH78",
     "client_order_id": "INV1001",
     "amount": "199.00",
     "currency": "INR",
@@ -242,8 +243,8 @@ Content-Type: application/json"])
     "test": false,
     "utr": "427123456789",
     "submitted_utr": null,
-    "payment_url": "https://gateway.example.com/pay/ORDAB12CD34EF56GH78",
-    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=ORDAB12CD34EF56GH78",
+    "payment_url": "https://gateway.example.com/pay/MERAB12CD34EF56GH78",
+    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=MERAB12CD34EF56GH78",
     "customer": {"name": null, "email": null, "mobile": null},
     "paid_at": "2026-11-07T12:10:00+05:30",
     "expires_at": "2026-11-07T12:15:00+05:30",
@@ -363,7 +364,7 @@ Content-Type: application/json"])
                 @include('docs._code', ['title' => 'Payload · order.paid', 'lang' => 'json', 'code' => '{
   "event": "order.paid",
   "data": {
-    "order_id": "ORDAB12CD34EF56GH78",
+    "order_id": "MERAB12CD34EF56GH78",
     "client_order_id": "INV1001",
     "amount": "199.00",
     "currency": "INR",
@@ -372,8 +373,8 @@ Content-Type: application/json"])
     "test": false,
     "utr": "4271234567890",
     "submitted_utr": null,
-    "payment_url": "https://gateway.example.com/pay/ORDAB12CD34EF56GH78",
-    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=ORDAB12CD34EF56GH78",
+    "payment_url": "https://gateway.example.com/pay/MERAB12CD34EF56GH78",
+    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=MERAB12CD34EF56GH78",
     "customer": {"name": null, "email": null, "mobile": null},
     "paid_at": "2026-11-07T12:10:00+05:30",
     "expires_at": "2026-11-07T12:15:00+05:30",

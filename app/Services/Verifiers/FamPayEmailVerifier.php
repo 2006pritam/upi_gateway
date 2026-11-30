@@ -377,11 +377,9 @@ class FamPayEmailVerifier implements Verifier
 
     private function namesAnotherOrder(Order $order, string $text): bool
     {
-        if (! preg_match_all('/ORD[A-Z0-9]{16}/i', $text, $found)) {
-            return false;
-        }
+        $numbers = Order::numbersIn($text);
 
-        return Order::whereIn('order_no', array_map('strtoupper', $found[0]))
+        return $numbers !== [] && Order::whereIn('order_no', $numbers)
             ->whereKeyNot($order->id)
             ->exists();
     }

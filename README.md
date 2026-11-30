@@ -409,19 +409,21 @@ curl -X POST https://yourdomain.com/api/v1/orders \
 {
   "success": true,
   "data": {
-    "order_id": "ORDAB12CD34EF56GH78",
+    "order_id": "MERAB12CD34EF56GH78",
     "client_order_id": "INV1001",
     "amount": "199.00",
     "currency": "INR",
     "status": "pending",
     "environment": "live",
     "test": false,
-    "payment_url": "https://yourdomain.com/pay/ORDAB12CD34EF56GH78",
-    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=ORDAB12CD34EF56GH78",
+    "payment_url": "https://yourdomain.com/pay/MERAB12CD34EF56GH78",
+    "upi_intent": "upi://pay?pa=merchant@upi&am=199.00&tr=MERAB12CD34EF56GH78",
     "expires_at": "2026-01-01T12:15:00+05:30"
   }
 }
 ```
+
+A live `order_id`, and so its payment URL, starts with `MER` for merchant payments and `ADM` for the admin's own payments. Sandbox IDs start with `TST`. Orders created earlier keep their `ORD` IDs, so treat the ID as an opaque string.
 
 The response is illustrative; actual values depend on the application configuration.
 

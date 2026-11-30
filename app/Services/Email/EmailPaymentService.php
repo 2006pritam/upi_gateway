@@ -193,7 +193,8 @@ class EmailPaymentService
         }
 
         // The payer named a different order (e.g. paid the wrong amount): never guess.
-        if (preg_match('/ORD[A-Z0-9]{16}/i', $purpose)) {
+        if (preg_match('/ORD[A-Z0-9]{16}/i', $purpose)
+            || Order::whereIn('order_no', Order::numbersIn($purpose))->exists()) {
             return [null, EmailPayment::UNMATCHED];
         }
 

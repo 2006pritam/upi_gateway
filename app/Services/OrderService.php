@@ -49,7 +49,7 @@ class OrderService
 
     private function createFor(User $merchant, ?PaymentAccount $account, array $data, string $environment): Order
     {
-        $orderNo = ($environment === Order::SANDBOX ? 'TST' : 'ORD').strtoupper(Str::random(16));
+        $orderNo = Order::newNumber($merchant, $environment);
 
         $order = new Order([
             'order_no' => $orderNo,

@@ -264,9 +264,9 @@
 
 <span class="text-slate-500"># Response</span>
 {
-  <span class="text-sky-300">"order_id"</span>: <span class="text-emerald-400">"ORD7K2M9XQ4B8N1LZ"</span>,
+  <span class="text-sky-300">"order_id"</span>: <span class="text-emerald-400">"MER7K2M9XQ4B8N1LZ"</span>,
   <span class="text-sky-300">"status"</span>: <span class="text-emerald-400">"pending"</span>,
-  <span class="text-sky-300">"payment_url"</span>: <span class="text-emerald-400">"{{ url('/pay') }}/ORD7K2..."</span>
+  <span class="text-sky-300">"payment_url"</span>: <span class="text-emerald-400">"{{ url('/pay') }}/MER7K2..."</span>
 }</pre>
             </div>
         </div>
