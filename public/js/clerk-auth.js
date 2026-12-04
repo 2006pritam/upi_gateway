@@ -47,7 +47,7 @@
 
     const start = async () => {
         const clerk = window.Clerk;
-        await clerk.load();
+        await clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
 
         // Came here by logging out: end the Clerk session too, otherwise it would sign straight back in.
         if (signedOut && clerk.user) await clerk.signOut();
@@ -83,12 +83,24 @@
         });
     };
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.crossOrigin = 'anonymous';
-    script.setAttribute('data-clerk-publishable-key', key);
-    script.src = `https://${host}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`;
-    script.onload = () => start().catch(() => say('Clerk sign-in is unavailable right now. Use your password instead.'));
-    script.onerror = () => { root.querySelector('[data-clerk-loading]')?.remove(); say('Clerk sign-in is unavailable right now. Use your password instead.'); };
-    document.head.appendChild(script);
+    const fail = () => {
+        root.querySelector('[data-clerk-loading]')?.remove();
+        say('Clerk sign-in is unavailable right now. Please try again in a moment.');
+    };
+    const load = (src, attrs = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+    });
+
+    // Clerk Core 3: the sign-in screens (ui) and the core script are separate files.
+    load(`https://${host}/npm/@clerk/ui@1/dist/ui.browser.js`)
+        .then(() => load(`https://${host}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, { 'data-clerk-publishable-key': key }))
+        .then(() => start())
+        .catch(fail);
 })();

@@ -16,5 +16,5 @@
             </p>
         @endif
     </div>
-    <script src="{{ asset('js/clerk-auth.js') }}" defer></script>
+    <script src="{{ asset('js/clerk-auth.js') }}?v={{ @filemtime(public_path('js/clerk-auth.js')) }}" defer></script>
 @endif
