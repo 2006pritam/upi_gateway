@@ -61,6 +61,9 @@ Route::get('/sandbox/pay/{order}', [SandboxCheckoutController::class, 'show'])
 Route::post('/sandbox/pay/{order}/simulate', [SandboxCheckoutController::class, 'simulate'])
     ->middleware('throttle:pay-simulate')->name('sandbox.pay.simulate');
 
+// Clerk sign-in: exchanges a verified Clerk session for a normal login (or password re-confirmation).
+Route::post('/auth/clerk', [\App\Http\Controllers\ClerkAuthController::class, 'login'])->middleware('throttle:10,1,clerk')->name('clerk.login');
+
 // ── Guest auth ────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

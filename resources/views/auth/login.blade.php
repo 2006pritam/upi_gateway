@@ -3,6 +3,7 @@
 @section('subtitle', 'Log in to your merchant dashboard.')
 
 @section('content')
+@include('auth._clerk')
 <form method="POST" action="{{ route('login') }}">
     @csrf
     <div class="mb-5">

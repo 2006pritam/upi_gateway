@@ -14,6 +14,14 @@ return [
     |
     */
 
+    // Clerk sign-in (optional). Needs both keys; without them only the password login is shown.
+    'clerk' => [
+        'publishable_key' => env('CLERK_PUBLISHABLE_KEY'),
+        'secret_key' => env('CLERK_SECRET_KEY'),
+        // Extra site addresses allowed to start a sign-in, comma separated (the app URL is always allowed).
+        'allowed_origins' => array_filter(array_map('trim', explode(',', (string) env('CLERK_ALLOWED_ORIGINS', '')))),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

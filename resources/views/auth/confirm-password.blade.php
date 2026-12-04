@@ -2,6 +2,7 @@
 @section('title', 'Confirm your password')
 @section('subtitle', 'Please re-enter your password to continue.')
 @section('content')
+@include('auth._clerk', ['intent' => 'confirm', 'divider' => 'or use your password'])
 <form method="POST" action="{{ route('password.confirm') }}">
     @csrf
     <div class="mb-5">

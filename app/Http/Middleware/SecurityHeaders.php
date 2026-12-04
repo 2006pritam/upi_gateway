@@ -54,20 +54,22 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
         // ── Content-Security-Policy ───────────────────────────────────────────
+        $clerk = $this->clerkSources($request);
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'",
+            "script-src 'self' 'nonce-{$nonce}'{$clerk['script']}",
             // Google Fonts stylesheet. No inline styles remain after Vite migration.
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
             // data: covers the SVG favicon and any inline SVG data URIs in views.
-            "img-src 'self' data:",
-            "connect-src 'self'",
+            "img-src 'self' data:{$clerk['img']}",
+            "connect-src 'self'{$clerk['connect']}",
             // form-action: self + all PG checkout hostnames from config.
             "form-action 'self' ".implode(' ', $this->pgFormActionHosts()),
             "frame-ancestors 'none'",
             "base-uri 'self'",
             "object-src 'none'",
+            ...$clerk['extra'],
         ]);
 
         $headerName = config('gateway.csp_enforce', true)
@@ -77,6 +79,33 @@ class SecurityHeaders
         $response->headers->set($headerName, $csp);
 
         return $response;
+    }
+
+    /**
+     * Clerk's sign-in widget is allowed on the sign-in pages only.
+     *
+     * @return array{script: string, img: string, connect: string, extra: list<string>}
+     */
+    private function clerkSources(Request $request): array
+    {
+        $none = ['script' => '', 'img' => '', 'connect' => '', 'extra' => []];
+        if (! $request->routeIs('login', 'register', 'password.confirm')) {
+            return $none;
+        }
+
+        $client = app(\App\Services\Clerk\ClerkClient::class);
+        if (! $client->enabled()) {
+            return $none;
+        }
+
+        $host = 'https://'.$client->frontendHost();
+
+        return [
+            'script' => " {$host} https://challenges.cloudflare.com",
+            'img' => ' https://img.clerk.com',
+            'connect' => " {$host} https://clerk-telemetry.com",
+            'extra' => ['frame-src https://challenges.cloudflare.com', "worker-src 'self' blob:"],
+        ];
     }
 
     /**

@@ -3,6 +3,7 @@
 @section('subtitle', 'Request a merchant account. Access starts after admin approval and payment confirmation.')
 
 @section('content')
+@include('auth._clerk', ['mode' => 'signup', 'divider' => 'or fill in the form'])
 <form method="POST" action="{{ route('register') }}">
     @csrf
     <div class="grid sm:grid-cols-2 gap-x-3">
