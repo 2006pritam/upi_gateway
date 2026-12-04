@@ -480,12 +480,10 @@ class PlanPaymentTest extends TestCase
     public function test_new_signup_can_choose_the_trial_and_admin_can_approve_it(): void
     {
         $this->get(route('home'))->assertOk()->assertSee('2 day trial');
-        $this->get(route('register'))->assertSee('2 day trial');
-        $this->post(route('register'), [
-            'name' => 'Tri', 'business_name' => 'Trial Shop', 'email' => 'trial@example.test', 'plan' => 'trial',
-            'password' => 'StrongPass123!', 'password_confirmation' => 'StrongPass123!',
-        ])->assertSessionHasNoErrors();
-        $merchant = User::where('email', 'trial@example.test')->sole();
+        $merchant = User::create([
+            'name' => 'Tri', 'business_name' => 'Trial Shop', 'email' => 'trial@example.test', 'password' => 'StrongPass123!',
+            'subscription_status' => User::SUBSCRIPTION_PENDING, 'subscription_requested_plan' => 'trial',
+        ]);
 
         $this->withoutMiddleware(RequirePassword::class);
         $this->flushSession();

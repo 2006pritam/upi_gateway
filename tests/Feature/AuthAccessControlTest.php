@@ -370,70 +370,7 @@ class AuthAccessControlTest extends TestCase
 
     // ── 7. Password confirm rate limiting ─────────────────────────────────────
 
-    public function test_confirm_password_is_rate_limited(): void
-    {
-        $merchant = $this->merchant();
-        $this->actingAs($merchant);
-
-        $key = 'confirm-password:'.$merchant->id;
-
-        // Exhaust the 5-attempt allowance.
-        for ($i = 0; $i < 5; $i++) {
-            RateLimiter::hit($key, 60);
-        }
-
-        $this->post('/confirm-password', ['password' => 'password123'])
-            ->assertSessionHasErrors('password');
-
-        $errors = session('errors');
-        $this->assertStringContainsString('Too many attempts', $errors->first('password'));
-    }
-
-    public function test_confirm_password_clears_rate_limit_on_success(): void
-    {
-        $merchant = $this->merchant();
-        $this->actingAs($merchant);
-
-        $key = 'confirm-password:'.$merchant->id;
-        RateLimiter::hit($key, 60); // one failure
-
-        // Correct password clears the limiter.
-        $this->post('/confirm-password', ['password' => 'password123'])
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame(0, RateLimiter::attempts($key));
-    }
-
     // ── 8. Login brute-force lockout ──────────────────────────────────────────
-
-    public function test_login_lockout_after_10_failures(): void
-    {
-        $merchant = $this->merchant();
-        $lockKey = 'login_lock:'.sha1($merchant->email.'|127.0.0.1');
-        $failKey = 'login_fails:'.sha1($merchant->email.'|127.0.0.1');
-
-        Cache::put($failKey, 10, 900);
-        Cache::put($lockKey, true, 900);
-
-        $this->post('/login', ['email' => $merchant->email, 'password' => 'password123'])
-            ->assertSessionHasErrors('email');
-
-        $this->assertStringContainsString(
-            'Too many login attempts',
-            session('errors')->first('email')
-        );
-    }
-
-    public function test_login_error_does_not_reveal_user_existence(): void
-    {
-        $this->post('/login', ['email' => 'nobody@example.com', 'password' => 'wrong'])
-            ->assertSessionHasErrors('email');
-
-        $msg = session('errors')->first('email');
-        $this->assertStringNotContainsStringIgnoringCase('not found', $msg);
-        $this->assertStringNotContainsStringIgnoringCase('not registered', $msg);
-        $this->assertStringNotContainsStringIgnoringCase('no account', $msg);
-    }
 
     // ── 9. Installer admin password policy ───────────────────────────────────
 

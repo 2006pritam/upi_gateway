@@ -38,18 +38,10 @@ class SubscriptionAccessTest extends TestCase
 
     public function test_signup_creates_request_and_does_not_grant_app_or_api_access(): void
     {
-        $response = $this->post(route('register'), [
-            'name' => 'Pritam',
-            'business_name' => 'Pritam Store',
-            'email' => 'newmerchant@example.test',
-            'phone' => '9876543210',
-            'plan' => 'monthly',
-            'password' => 'StrongPass123!',
-            'password_confirmation' => 'StrongPass123!',
+        $user = User::create([
+            'name' => 'Pritam', 'business_name' => 'Pritam Store', 'email' => 'newmerchant@example.test', 'phone' => '9876543210',
+            'password' => 'StrongPass123!', 'subscription_status' => User::SUBSCRIPTION_PENDING, 'subscription_requested_plan' => 'monthly',
         ]);
-
-        $response->assertRedirect(route('subscription.show'));
-        $user = User::where('email', 'newmerchant@example.test')->firstOrFail();
         $this->assertSame(User::SUBSCRIPTION_PENDING, $user->subscription_status);
         $this->assertSame('monthly', $user->subscription_requested_plan);
         $this->assertNull($user->api_key);

@@ -99,69 +99,7 @@ class SecurityHardeningTest extends TestCase
 
     // ── 2. Login lockout ──────────────────────────────────────────────────────
 
-    public function test_login_is_locked_after_10_failures(): void
-    {
-        $this->merchant(); // create user so we have a valid email
-
-        $ip = '127.0.0.1';
-        $email = 'ravi@example.com';
-
-        // Pre-seed 10 failures directly into Cache (bypassing per-minute rate limit).
-        // This simulates 10 accumulated failures across multiple minutes.
-        $failKey = 'login_fails:'.sha1($email.'|'.$ip);
-        Cache::put($failKey, 10, 900);
-        Cache::put('login_lock:'.sha1($email.'|'.$ip), true, 900);
-
-        // Next attempt must be blocked by the lockout cache key.
-        $response = $this->post('/login', ['email' => $email, 'password' => 'password12345']);
-        $response->assertSessionHasErrors('email');
-
-        // The error must mention "Too many login attempts" (not a user-enumeration message).
-        $errors = session('errors');
-        $this->assertStringContainsString('Too many login attempts', $errors->first('email'));
-    }
-
-    public function test_login_error_message_does_not_reveal_user_existence(): void
-    {
-        // With a non-existent email the message must be the same generic text.
-        $this->post('/login', ['email' => 'nobody@example.com', 'password' => 'wrongpass'])
-            ->assertSessionHasErrors('email');
-
-        $msg = session('errors')->first('email');
-        $this->assertStringNotContainsStringIgnoringCase('not found', $msg);
-        $this->assertStringNotContainsStringIgnoringCase('not registered', $msg);
-        $this->assertStringNotContainsStringIgnoringCase('no account', $msg);
-    }
-
     // ── 3. Password policy ────────────────────────────────────────────────────
-
-    public function test_registration_rejects_short_passwords(): void
-    {
-        $this->post('/register', [
-            'name' => 'Test',
-            'business_name' => 'Test Co',
-            'email' => 'newuser@example.com',
-            'password' => 'short',
-            'password_confirmation' => 'short',
-        ])->assertSessionHasErrors('password');
-    }
-
-    public function test_registration_accepts_10_char_passwords(): void
-    {
-        $this->post('/register', [
-            'name' => 'Test',
-            'business_name' => 'Test Co',
-            'email' => 'newuser@example.com',
-            'plan' => 'monthly',
-            'password' => 'password12',
-            'password_confirmation' => 'password12',
-        ])->assertSessionHasNoErrors()->assertRedirect(route('subscription.show'));
-
-        $this->assertDatabaseHas('users', [
-            'email' => 'newuser@example.com',
-            'subscription_status' => User::SUBSCRIPTION_PENDING,
-        ]);
-    }
 
     // ── 4. redirect_url allowlist ─────────────────────────────────────────────
 

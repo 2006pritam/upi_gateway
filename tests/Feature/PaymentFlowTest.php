@@ -37,13 +37,11 @@ class PaymentFlowTest extends TestCase
 
     public function test_register_and_add_upi_account(): void
     {
-        $this->post('/register', [
+        // New people arrive through Clerk and wait for approval (see ClerkSignInTest).
+        $merchant = User::create([
             'name' => 'Asha', 'business_name' => 'Asha Foods', 'email' => 'asha@example.com',
-            'plan' => 'monthly',
-            'password' => 'password123', 'password_confirmation' => 'password123',
-        ])->assertRedirect(route('subscription.show'));
-
-        $merchant = User::where('email', 'asha@example.com')->firstOrFail();
+            'password' => 'password123', 'subscription_status' => User::SUBSCRIPTION_PENDING, 'subscription_requested_plan' => 'monthly',
+        ]);
         $this->assertSame(User::SUBSCRIPTION_PENDING, $merchant->subscription_status);
         $this->actingAs($merchant)->get(route('dashboard'))->assertRedirect(route('subscription.show'));
 

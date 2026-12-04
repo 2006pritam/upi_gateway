@@ -5,7 +5,6 @@ use App\Http\Controllers\Admin\FeedbackController;
 use App\Http\Controllers\Admin\TransactionDebuggerController;
 use App\Http\Controllers\ApiKeyController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ConfirmPasswordController;
 use App\Http\Controllers\DashboardController;
@@ -67,15 +66,12 @@ Route::post('/auth/clerk', [\App\Http\Controllers\ClerkAuthController::class, 'l
 // ── Guest auth ────────────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1,register');
 });
 
 // Password confirmation is limited to enabled, subscription-active users.
 Route::middleware(['auth', 'active', 'subscription'])->group(function () {
     Route::get('/confirm-password', [ConfirmPasswordController::class, 'show'])->name('password.confirm');
-    Route::post('/confirm-password', [ConfirmPasswordController::class, 'confirm']);
 });
 
 // ── Authenticated routes ──────────────────────────────────────────────────────
@@ -150,8 +146,6 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('/settings/regenerate-keys', [SettingsController::class, 'regenerateKeys'])->name('settings.regenerate');
 
         // Password change — uses Auth::logoutOtherDevices to sign out other sessions.
-        Route::get('/settings/password', [ChangePasswordController::class, 'show'])->name('password.change.show');
-        Route::put('/settings/password', [ChangePasswordController::class, 'update'])->name('password.change');
 
         // Admin routes — require password re-confirmation within the last 15 minutes.
         Route::prefix('admin')->name('admin.')->middleware(['admin', 'password.confirm:,900'])->group(function () {

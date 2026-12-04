@@ -65,20 +65,21 @@ class ClerkSignInTest extends TestCase
         return $this->postJson('/auth/clerk', ['token' => $token ?? $this->token(), 'intent' => $intent]);
     }
 
-    public function test_login_page_offers_clerk_and_still_has_the_password_form(): void
+    public function test_login_page_is_clerk_only(): void
     {
         $response = $this->get('/login')->assertOk()
-            ->assertSee('id="clerk-auth"', false)->assertSee('name="password"', false);
+            ->assertSee('id="clerk-auth"', false)->assertDontSee('name="password"', false);
+        $this->get('/register')->assertOk()->assertSee('data-mode="signup"', false)->assertDontSee('name="password"', false);
         $csp = $response->headers->get('Content-Security-Policy');
         $this->assertStringContainsString('script-src \'self\' \'nonce-', $csp);
         $this->assertStringContainsString('https://'.self::HOST, $csp);
     }
 
-    public function test_without_clerk_keys_nothing_changes(): void
+    public function test_without_clerk_keys_the_page_says_sign_in_is_not_set_up(): void
     {
         config(['services.clerk.publishable_key' => null, 'services.clerk.secret_key' => null]);
 
-        $response = $this->get('/login')->assertOk()->assertDontSee('clerk-auth', false);
+        $response = $this->get('/login')->assertOk()->assertDontSee('id="clerk-auth"', false)->assertSee('not set up');
         $this->assertStringNotContainsString('clerk', (string) $response->headers->get('Content-Security-Policy'));
         $this->signIn()->assertNotFound();
         $this->get('/dashboard')->assertRedirect('/login');
@@ -202,12 +203,15 @@ class ClerkSignInTest extends TestCase
         $this->assertNull(session('auth.password_confirmed_at'));
     }
 
-    public function test_password_login_still_works(): void
+    public function test_the_old_password_login_and_sign_up_are_gone(): void
     {
-        $user = User::factory()->create(['email' => 'pw@example.com', 'password' => 'password-12345', 'subscription_status' => User::SUBSCRIPTION_ACTIVE, 'subscription_expires_at' => now()->addMonth()]);
+        $user = User::factory()->create(['email' => 'pw@example.com', 'password' => 'password-12345']);
 
-        $this->post('/login', ['email' => 'pw@example.com', 'password' => 'password-12345'])->assertRedirect(route('dashboard'));
-        $this->assertAuthenticatedAs($user);
+        $this->post('/login', ['email' => 'pw@example.com', 'password' => 'password-12345'])->assertStatus(405);
+        $this->post('/register', ['name' => 'X', 'email' => 'x@example.com', 'password' => 'password-12345', 'password_confirmation' => 'password-12345', 'plan' => 'monthly'])->assertStatus(405);
+        $this->actingAs($user)->post('/confirm-password', ['password' => 'password-12345'])->assertStatus(405);
+        $this->actingAs($user)->get('/settings/password')->assertNotFound();
+        $this->assertDatabaseMissing('users', ['email' => 'x@example.com']);
     }
 
     public function test_logging_out_asks_the_login_page_to_end_the_clerk_session_too(): void
